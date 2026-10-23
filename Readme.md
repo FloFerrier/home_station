@@ -6,15 +6,25 @@
 The home station is a hobbist project and in no way an industrial project. The goal of this project is to have fun with state of art on embedded system.
 
 ## Prerequisites
-Todo: Should be cross-platform.
-- gcc-arm-none-eabi
-- cmake
-- openocd
-- renode
-- picocom
-- doxygen
-- lcov/gcov
-- make
+The firmware can be built on Linux and Windows with following tools:
+- `arm-none-eabi-gcc` toolchain and `openocd`
+- `cmake` and `ninja`
+- `make`
+- a host C compiler for unit tests
+- Ruby with Ceedling 1.0.0 (`gem install ceedling`)
+- `gcov`/`lcov` and `gcovr` for coverage
+- `clang-format`, `cppcheck`, and `doxygen` for formatting, static analysis, and documentation
+- `renode` and `picocom` for emulation and the serial console (optional)
+- Python 3 for acceptance tests (`pip install -r testbench/requirements.txt`)
+
+Typical install commands:
+```bash
+# Debian/Ubuntu
+sudo apt install build-essential cmake ninja-build gcc-arm-none-eabi openocd \
+  picocom doxygen lcov gcovr clang-format cppcheck ruby
+```
+
+On Windows, install the ARM GNU Toolchain, CMake, Ninja, OpenOCD, Ruby, and a host GCC/Clang toolchain, then add their `bin` directories to `PATH`.
 
 Third-parties are managed by git-submodule, so you need to get it :
 ```bash
