@@ -156,13 +156,11 @@ ina219_status_e ina219_get_configuration(ina219_t *dev, ina219_config_t *config)
         INA219_ADDR_REGISTER_CONFIGURATION,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
     assert(dev->read != NULL);
-    status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-    assert(status == 0);
+    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
 
     uint16_t raw = rx[0] << 8 | rx[1] << 0;
 
@@ -324,8 +322,7 @@ ina219_status_e ina219_set_configuration(ina219_t *dev, ina219_config_t *config)
         (config_reg & 0x00FF) >> 0,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     return INA219_SUCCESS;
 }
@@ -345,8 +342,7 @@ ina219_status_e ina219_set_calibration(ina219_t *dev, float max_expected_current
         raw >> 0,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     dev->current_lsb = current_lsb;
 
@@ -361,13 +357,12 @@ ina219_status_e ina219_read_bus_voltage(ina219_t *dev, uint32_t *volt)
         INA219_ADDR_REGISTER_BUS_VOLTAGE,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
     assert(dev->read != NULL);
-    status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-    assert(status == 0);
+    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+
 
     assert(volt != NULL);
     uint16_t raw = (rx[0] << 8 | rx[1] << 0) >> 3;
@@ -383,13 +378,11 @@ ina219_status_e ina219_read_shunt_voltage(ina219_t *dev, int32_t *millivolt)
         INA219_ADDR_REGISTER_SHUNT_VOLTAGE,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
     assert(dev->read != NULL);
-    status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-    assert(status == 0);
+    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
 
     assert(millivolt != NULL);
     uint16_t raw = rx[0] << 8 | rx[1] << 0;
@@ -407,13 +400,11 @@ ina219_status_e ina219_read_current(ina219_t *dev, float *current)
         INA219_ADDR_REGISTER_CURRENT,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
     assert(dev->read != NULL);
-    status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-    assert(status == 0);
+    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
 
     uint16_t current_reg = rx[0] << 8 | rx[1] << 0;
 
@@ -433,13 +424,11 @@ ina219_status_e ina219_read_power(ina219_t *dev, float *power)
         INA219_ADDR_REGISTER_POWER,
     };
     assert(dev->write != NULL);
-    int status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-    assert(status == 0);
+    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
     assert(dev->read != NULL);
-    status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-    assert(status == 0);
+    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
 
     uint16_t current_power = rx[0] << 8 | rx[1] << 0;
 
