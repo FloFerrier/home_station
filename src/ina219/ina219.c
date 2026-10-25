@@ -156,23 +156,24 @@ ina219_status_e ina219_get_configuration(ina219_t *dev, ina219_config_t *config)
         INA219_ADDR_REGISTER_CONFIGURATION,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
-    assert(dev->read != NULL);
-    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+
+    if (status == INA219_SUCCESS) {
+        assert(dev->read != NULL);
+        status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    }
 
     uint16_t raw = rx[0] << 8 | rx[1] << 0;
-
     assert(config != NULL);
-
     config->range = (raw & (INA219_BUS_VOLTAGE_RANGE_MASK << INA219_BUS_VOLTAGE_RANGE_OFFSET) != 0) ? INA219_BUS_VOLTAGE_RANGE_32V : INA219_BUS_VOLTAGE_RANGE_16V;
     config->gain = convert_register_to_gain(raw);
     config->resolution.bus = convert_register_to_bus_resolution(raw);
     config->resolution.shunt = convert_register_to_shunt_resolution(raw);
     config->mode = convert_register_to_mode(raw);
 
-    return INA219_SUCCESS;
+    return status;
 }
 
 ina219_status_e ina219_set_configuration(ina219_t *dev, ina219_config_t *config)
@@ -322,9 +323,7 @@ ina219_status_e ina219_set_configuration(ina219_t *dev, ina219_config_t *config)
         (config_reg & 0x00FF) >> 0,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
-
-    return INA219_SUCCESS;
+    return dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 }
 
 ina219_status_e ina219_set_calibration(ina219_t *dev, float max_expected_current, float res_shunt)
@@ -342,11 +341,12 @@ ina219_status_e ina219_set_calibration(ina219_t *dev, float max_expected_current
         raw >> 0,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    if (status == INA219_SUCCESS) {
+        dev->current_lsb = current_lsb;
+    }
 
-    dev->current_lsb = current_lsb;
-
-    return INA219_SUCCESS;
+    return status;
 }
 
 ina219_status_e ina219_read_bus_voltage(ina219_t *dev, uint32_t *volt)
@@ -357,18 +357,19 @@ ina219_status_e ina219_read_bus_voltage(ina219_t *dev, uint32_t *volt)
         INA219_ADDR_REGISTER_BUS_VOLTAGE,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
-    assert(dev->read != NULL);
-    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
-
+    if (status == INA219_SUCCESS) {
+        assert(dev->read != NULL);
+        status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    }
 
     assert(volt != NULL);
     uint16_t raw = (rx[0] << 8 | rx[1] << 0) >> 3;
     *volt = (float)(raw) * (float)0.004f;
 
-    return INA219_SUCCESS;
+    return status;
 }
 
 ina219_status_e ina219_read_shunt_voltage(ina219_t *dev, int32_t *millivolt)
@@ -378,17 +379,19 @@ ina219_status_e ina219_read_shunt_voltage(ina219_t *dev, int32_t *millivolt)
         INA219_ADDR_REGISTER_SHUNT_VOLTAGE,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
-    assert(dev->read != NULL);
-    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    if (status == INA219_SUCCESS) {
+        assert(dev->read != NULL);
+        status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    }
 
     assert(millivolt != NULL);
     uint16_t raw = rx[0] << 8 | rx[1] << 0;
     *millivolt = (int16_t)raw / 100;
 
-    return INA219_SUCCESS;
+    return status;
 }
 
 ina219_status_e ina219_read_current(ina219_t *dev, float *current)
@@ -400,11 +403,13 @@ ina219_status_e ina219_read_current(ina219_t *dev, float *current)
         INA219_ADDR_REGISTER_CURRENT,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
-    assert(dev->read != NULL);
-    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    if (status == INA219_SUCCESS) {
+        assert(dev->read != NULL);
+        status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    }
 
     uint16_t current_reg = rx[0] << 8 | rx[1] << 0;
 
@@ -412,7 +417,7 @@ ina219_status_e ina219_read_current(ina219_t *dev, float *current)
     *current = current_reg * dev->current_lsb;
     // Current Register = (Shunt Voltage Register * Calibration Register) / 4096
 
-    return INA219_SUCCESS;
+    return status;
 }
 
 ina219_status_e ina219_read_power(ina219_t *dev, float *power)
@@ -424,11 +429,13 @@ ina219_status_e ina219_read_power(ina219_t *dev, float *power)
         INA219_ADDR_REGISTER_POWER,
     };
     assert(dev->write != NULL);
-    (void)dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
+    ina219_status_e status = dev->write(INA219_SLAVE_ADDRESS, tx, sizeof(tx)/sizeof(tx[0]));
 
     uint8_t rx[2] = { 0 };
-    assert(dev->read != NULL);
-    (void)dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    if (status == INA219_SUCCESS) {
+        assert(dev->read != NULL);
+        status = dev->read(INA219_SLAVE_ADDRESS, rx, sizeof(rx)/sizeof(rx[0]));
+    }
 
     uint16_t current_power = rx[0] << 8 | rx[1] << 0;
 
@@ -437,5 +444,5 @@ ina219_status_e ina219_read_power(ina219_t *dev, float *power)
     *power = current_power * power_lsb;
     // Power Register = (Current Register * Bus Voltage Register) / 5000
 
-    return INA219_SUCCESS;
+    return status;
 }

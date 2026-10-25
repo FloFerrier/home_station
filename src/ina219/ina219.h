@@ -17,8 +17,8 @@ typedef enum
 
 typedef struct
 {
-    int (*write)(uint8_t addr, const uint8_t *data, size_t len);
-    int (*read) (uint8_t addr,       uint8_t *data, size_t len);
+    ina219_status_e (*write)(uint8_t addr, const uint8_t *data, size_t len);
+    ina219_status_e (*read) (uint8_t addr,       uint8_t *data, size_t len);
     float current_lsb;
 } ina219_t;
 

@@ -15,13 +15,13 @@ typedef enum
 static uint8_t current_register_addr = 0x00;
 static uint16_t configuration_register_value = 0x399F; // Value per default
 
-int fake_write(uint8_t addr, const uint8_t *data, size_t len)
+ina219_status_e fake_write(uint8_t addr, const uint8_t *data, size_t len)
 {
     TEST_PRINTF("Slave Address Byte: %X", (uint8_t)addr);
     if(addr != 0x41)
     {
         TEST_MESSAGE("Unknow this slave address ...");
-        return -1;
+        return INA219_FAILURE;
     }
 
     TEST_MESSAGE("This slave address corresponds to INA219 device");
@@ -68,10 +68,10 @@ int fake_write(uint8_t addr, const uint8_t *data, size_t len)
         TEST_PRINTF("@%X is unsupported register", data[0]);
     }
 
-    return 0;
+    return INA219_SUCCESS;
 }
 
-int fake_read(uint8_t addr, uint8_t *data, size_t len)
+ina219_status_e fake_read(uint8_t addr, uint8_t *data, size_t len)
 {
     TEST_ASSERT_NOT_NULL(data);
     TEST_ASSERT_NOT_EQUAL(0, len);
@@ -80,7 +80,7 @@ int fake_read(uint8_t addr, uint8_t *data, size_t len)
     if(addr != 0x41)
     {
         TEST_MESSAGE("Unknow this slave address ...");
-        return -1;
+        return INA219_FAILURE;
     }
 
     TEST_MESSAGE("This slave address corresponds to INA219 device");
@@ -130,7 +130,7 @@ int fake_read(uint8_t addr, uint8_t *data, size_t len)
         TEST_PRINTF("@%X is unsupported register", data[0]);
     }
 
-    return 0;
+    return INA219_SUCCESS;
 }
 
 void setUp(void)
