@@ -32,7 +32,7 @@ STATIC fsm_state_e fsm_state_init(void);
 STATIC fsm_state_e fsm_state_init(void) {
     /* BSP Initialization*/
     led_init();
-    (void)led_setState(LED_ID_GREEN, LED_STATE_ON);
+    led_turnOn(LED_ID_GREEN);
 
     /* Middleware Initialization*/
     BaseType_t status = pdPASS;
@@ -71,7 +71,7 @@ void fsm_task(void *params) {
                 fsm_requestNewState(next_state);
             } break;
             case FSM_STATE_RUNNING: {
-                (void)led_setState(LED_ID_GREEN, LED_STATE_ON);
+                led_turnOn(LED_ID_GREEN); // TODO: Blink the green led for user visualization
                 /* The system is running */
             } break;
             case FSM_STATE_REBOOTING: {
@@ -80,8 +80,8 @@ void fsm_task(void *params) {
             } break;
             case FSM_STATE_ERROR:
             default: {
-                (void)led_setState(LED_ID_RED, LED_STATE_ON);
-                (void)led_setState(LED_ID_GREEN, LED_STATE_OFF);
+                led_turnOn(LED_ID_RED);
+                led_turnOff(LED_ID_GREEN);
                 configASSERT(0);  // Blocking here, useful for debugging
             } break;
         }

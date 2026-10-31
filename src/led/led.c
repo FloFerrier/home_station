@@ -4,23 +4,14 @@
 
 #include "led.h"
 
-#include <stdbool.h>
-#include <stdint.h>
-
 #include "stm32f4xx_hal.h"
-
-#ifndef TEST
-#define STATIC static
-#else
-#define STATIC
-#endif  // TEST
 
 typedef struct {
     GPIO_TypeDef *port;
     uint32_t pin;
 } gpio_conf_s;
 
-STATIC const gpio_conf_s GPIO_CONF[] = {
+const gpio_conf_s GPIO_CONF[] = {
     [LED_ID_BLUE] =
         {
             .port = GPIOB,
@@ -38,7 +29,12 @@ STATIC const gpio_conf_s GPIO_CONF[] = {
         },
 };
 
-STATIC GPIO_PinState led_transformLedStateToPinState(led_state_e state) {
+typedef enum {
+    LED_STATE_OFF = 0,
+    LED_STATE_ON = 1,
+} led_state_e;
+
+static GPIO_PinState led_transformLedStateToPinState(led_state_e state) {
     return ((state == LED_STATE_ON) ? GPIO_PIN_RESET : GPIO_PIN_SET);
 }
 
@@ -60,20 +56,18 @@ void led_init(void) {
     }
 }
 
-STATIC bool led_idIsAvailable(led_id_e id) {
+static bool led_idIsAvailable(led_id_e id) {
     return ((id > LED_ID_RED) ? false : true);
 }
 
-STATIC bool led_stateIsAvailable(led_state_e state) {
-    return ((state > LED_STATE_ON) ? false : true);
+void led_turnOn(led_id_e id) {
+    if (led_idIsAvailable(id)) {
+        HAL_GPIO_WritePin(GPIO_CONF[id].port, GPIO_CONF[id].pin, GPIO_PIN_RESET);
+    }
 }
 
-bool led_setState(led_id_e id, led_state_e state) {
-    if ((led_idIsAvailable(id) == false) ||
-        led_stateIsAvailable(state) == false) {
-        return false;
+void led_turnOff(led_id_e id) {
+    if (led_idIsAvailable(id)) {
+        HAL_GPIO_WritePin(GPIO_CONF[id].port, GPIO_CONF[id].pin, GPIO_PIN_SET);
     }
-    GPIO_PinState pin_state = led_transformLedStateToPinState(state);
-    HAL_GPIO_WritePin(GPIO_CONF[id].port, GPIO_CONF[id].pin, pin_state);
-    return true;
 }

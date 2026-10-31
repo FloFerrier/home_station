@@ -14,12 +14,10 @@ typedef enum {
     LED_ID_RED = 2,
 } led_id_e;
 
-typedef enum {
-    LED_STATE_OFF = 0,
-    LED_STATE_ON = 1,
-} led_state_e;
-
+/* Per default, leds are off */
 void led_init(void);
-bool led_setState(led_id_e id, led_state_e state);
+
+void led_turnOn(led_id_e id);
+void led_turnOff(led_id_e id);
 
 #endif /* LED_H */

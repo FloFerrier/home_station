@@ -35,9 +35,9 @@ static void setLed(EmbeddedCli *cli, char *args, void *context) {
 
     const char *arg1 = embeddedCliGetToken(args, 1);
     if (strcmp(arg1, "on") == 0) {
-        led_setState(LED_ID_RED, LED_STATE_ON);
+        led_turnOn(LED_ID_BLUE);
     } else if (strcmp(arg1, "off") == 0) {
-        led_setState(LED_ID_RED, LED_STATE_OFF);
+        led_turnOff(LED_ID_BLUE);
     } else {
         console_send("Incorrect arg ... \"on\" or \"off\" available !\r\n",
                      arg1);
