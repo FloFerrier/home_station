@@ -29,21 +29,6 @@ static void writeChar(EmbeddedCli *embeddedCli, char c) {
     (void)console_send("%c", c);
 }
 
-static void setLed(EmbeddedCli *cli, char *args, void *context) {
-    (void)cli;
-    (void)context;
-
-    const char *arg1 = embeddedCliGetToken(args, 1);
-    if (strcmp(arg1, "on") == 0) {
-        led_turnOn(LED_ID_BLUE);
-    } else if (strcmp(arg1, "off") == 0) {
-        led_turnOff(LED_ID_BLUE);
-    } else {
-        console_send("Incorrect arg ... \"on\" or \"off\" available !\r\n",
-                     arg1);
-    }
-}
-
 static void rn4871(EmbeddedCli *cli, char *args, void *context) {
     (void)cli;
     (void)context;
@@ -96,12 +81,6 @@ void shell_task(void *params) {
     config->maxBindingCount = 16;
     EmbeddedCli *cli = embeddedCliNew(config);
     cli->writeChar = writeChar;
-    CliCommandBinding setLed_binding = {.name = "set-led",
-                                        .help = "Set led on/off",
-                                        .tokenizeArgs = true,
-                                        .context = NULL,
-                                        .binding = setLed};
-    embeddedCliAddBinding(cli, setLed_binding);
     CliCommandBinding rn4871_binding = {.name = "rn4871",
                                         .help = "RN4871 CLI",
                                         .tokenizeArgs = true,
