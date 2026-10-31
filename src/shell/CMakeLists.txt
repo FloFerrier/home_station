@@ -7,7 +7,7 @@ target_link_libraries(shell PRIVATE
     console
     embedded_cli_lib
     freertos_kernel
-    led
+    fsm
 )
 
 target_include_directories(shell PUBLIC

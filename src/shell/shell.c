@@ -13,7 +13,7 @@
 #include "ble.h"
 #include "console.h"
 #include "embedded_cli.h"
-#include "led.h"
+#include "fsm.h"
 
 #ifndef TEST
 #define FOREVER() (1u)
@@ -27,6 +27,15 @@ int loopCnt;
 static void writeChar(EmbeddedCli *embeddedCli, char c) {
     (void)embeddedCli;
     (void)console_send("%c", c);
+}
+
+static void reboot(EmbeddedCli *cli, char *args, void *context) {
+    (void)cli;
+    (void)args;
+    (void)context;
+
+    console_send("=== System Reboot ===\r\n");
+    fsm_requestNewState(FSM_STATE_REBOOTING);
 }
 
 static void rn4871(EmbeddedCli *cli, char *args, void *context) {
@@ -81,6 +90,12 @@ void shell_task(void *params) {
     config->maxBindingCount = 16;
     EmbeddedCli *cli = embeddedCliNew(config);
     cli->writeChar = writeChar;
+    CliCommandBinding reboot_binding = {.name = "reboot",
+                                        .help = "System reboot",
+                                        .tokenizeArgs = false,
+                                        .context = NULL,
+                                        .binding = reboot};
+    embeddedCliAddBinding(cli, reboot_binding);
     CliCommandBinding rn4871_binding = {.name = "rn4871",
                                         .help = "RN4871 CLI",
                                         .tokenizeArgs = true,
