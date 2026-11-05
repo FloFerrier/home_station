@@ -19,5 +19,6 @@ void led_init(void);
 
 void led_turnOn(led_id_e id);
 void led_turnOff(led_id_e id);
+void led_blink(led_id_e id, uint32_t period_ms);
 
 #endif /* LED_H */

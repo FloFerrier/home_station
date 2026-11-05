@@ -72,6 +72,7 @@ void fsm_task(void *params) {
             } break;
             case FSM_STATE_RUNNING: {
                 led_turnOn(LED_ID_GREEN); // TODO: Blink the green led for user visualization
+                led_blink(LED_ID_BLUE, 1000U);
                 /* The system is running */
             } break;
             case FSM_STATE_REBOOTING: {
