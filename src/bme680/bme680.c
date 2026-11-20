@@ -68,9 +68,9 @@ STATIC int8_t bme68x_i2c_read(uint8_t reg_addr, uint8_t *reg_data, uint32_t len,
     if ((reg_data == NULL) || (intf_ptr == NULL)) {
         return BME68X_E_NULL_PTR;
     }
-    uint16_t *DevAddress = (uint16_t *)intf_ptr;
+    uint8_t DevAddress = *(uint8_t *)intf_ptr;
     HAL_StatusTypeDef result = HAL_I2C_Mem_Read(
-        i2c_handle, *DevAddress << 1, (uint16_t)reg_addr,
+        i2c_handle, DevAddress << 1, (uint16_t)reg_addr,
         BME68X_I2C_MEM_ADDR_SIZE, (uint8_t *)reg_data, len, BME68X_I2C_TIMEOUT);
     if (result != HAL_OK) {
         return BME68X_E_COM_FAIL;
@@ -83,9 +83,9 @@ STATIC int8_t bme68x_i2c_write(uint8_t reg_addr, const uint8_t *reg_data,
     if ((reg_data == NULL) || (intf_ptr == NULL)) {
         return BME68X_E_NULL_PTR;
     }
-    uint16_t *DevAddress = (uint16_t *)intf_ptr;
+    uint8_t DevAddress = *(uint8_t *)intf_ptr;
     HAL_StatusTypeDef result = HAL_I2C_Mem_Write(
-        i2c_handle, *DevAddress << 1, (uint16_t)reg_addr,
+        i2c_handle, DevAddress << 1, (uint16_t)reg_addr,
         BME68X_I2C_MEM_ADDR_SIZE, (uint8_t *)reg_data, len, BME68X_I2C_TIMEOUT);
     if (result != HAL_OK) {
         return BME68X_E_COM_FAIL;
@@ -99,8 +99,8 @@ STATIC void bme68x_delay_us(uint32_t period, void *intf_ptr) {
     HAL_Delay(delay_in_ms);
 }
 
-bme680_returnCode_e bme680_init(I2C_HandleTypeDef *i2c_handle) {
-    i2c_handle = i2c_handle;
+bme680_returnCode_e bme680_init(I2C_HandleTypeDef *handle) {
+    i2c_handle = handle;
     bme680.intf = BME68X_I2C_INTF;
     bme680.intf_ptr = (uint8_t *)&BME68X_DEV_ADDR;
     bme680.delay_us = bme68x_delay_us;
@@ -151,7 +151,8 @@ bme680_returnCode_e bme680_getData(bme680_data_s *data,
     }
 
     uint32_t delay_in_us =
-        bme68x_get_meas_dur(BME68X_FORCED_MODE, &conf, &bme680);
+        bme68x_get_meas_dur(BME68X_FORCED_MODE, &conf, &bme680) +
+        (heatr_conf.heatr_dur * 1000u);
     bme680.delay_us(delay_in_us, (uint8_t *)&BME68X_DEV_ADDR);
 
     struct bme68x_data bme68x_data[BME680_MAX_DATA_AVAILABLE] = {{0}};
