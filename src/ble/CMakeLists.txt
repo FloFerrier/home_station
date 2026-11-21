@@ -3,8 +3,8 @@ add_library(ble STATIC)
 target_sources(ble PRIVATE ble.c)
 
 target_link_libraries(ble PRIVATE
-    console
     freertos_kernel
+    log
     stm32_hal_driver
 )
 

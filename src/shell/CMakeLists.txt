@@ -8,6 +8,7 @@ target_link_libraries(shell PRIVATE
     embedded_cli_lib
     freertos_kernel
     fsm
+    log
 )
 
 target_include_directories(shell PUBLIC

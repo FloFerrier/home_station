@@ -8,8 +8,8 @@
 
 #include "FreeRTOS.h"
 #include "ble.h"
-#include "console.h"
 #include "led.h"
+#include "log.h"
 #include "sampling.h"
 #include "shell.h"
 #include "stm32f4xx_hal.h"
@@ -40,21 +40,21 @@ STATIC fsm_state_e fsm_state_init(void) {
     status = xTaskCreate(ble_task, "ble", 256u, NULL, tskIDLE_PRIORITY + 1,
                          &rn4871_task_handle);
     if (status != pdPASS) {
-        console_send("[FSM] Fail to create ble task... %d\r\n", status);
+        log_error("[FSM] Fail to create ble task... %d\r\n", status);
         return FSM_STATE_ERROR;
     }
 
     status = xTaskCreate(sampling_task, "sampling", 256u, NULL,
                          tskIDLE_PRIORITY + 2, NULL);
     if (status != pdPASS) {
-        console_send("[FSM] Fail to create sampling task... %d\r\n", status);
+        log_error("[FSM] Fail to create sampling task... %d\r\n", status);
         return FSM_STATE_ERROR;
     }
 
     status =
         xTaskCreate(shell_task, "shell", 256u, NULL, tskIDLE_PRIORITY, NULL);
     if (status != pdPASS) {
-        console_send("[FSM] Fail to create shell task... %d\r\n", status);
+        log_error("[FSM] Fail to create shell task... %d\r\n", status);
         return FSM_STATE_ERROR;
     }
 

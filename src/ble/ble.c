@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "console.h"
+#include "log.h"
 
 #ifndef TEST
 #include <FreeRTOS.h>
@@ -146,11 +146,10 @@ static bool ble_wait_for_token(const char *token, const char *alternate,
         TickType_t now = xTaskGetTickCount();
         TickType_t remaining = (deadline > now) ? (deadline - now) : 0u;
         if (ulTaskNotifyTake(pdTRUE, remaining) == 0u) {
-            console_send("[BLE] timeout waiting '%s'\r\n", token);
+            log_warn("[BLE] timeout waiting '%s'\r\n", token);
             return false;
         }
 
-        console_send("[BLE] RX: %s\r\n", rn4871_rx_buffer);
         size_t chunk = strnlen((char *)rn4871_rx_buffer, RN4871_RX_BUFFER_SIZE);
         if ((used + chunk) < sizeof(rn4871_rsp_buffer)) {
             memcpy(&rn4871_rsp_buffer[used], rn4871_rx_buffer, chunk);
@@ -167,7 +166,7 @@ static bool ble_wait_for_token(const char *token, const char *alternate,
             return true;
         }
         if (remaining == 0u) {
-            console_send("[BLE] timeout waiting '%s'\r\n", token);
+            log_warn("[BLE] timeout waiting '%s'\r\n", token);
             return false;
         }
     }
@@ -224,7 +223,7 @@ static bool ble_enter_command_mode(void) {
             return false;
         }
         if (ble_wait_for_token("CMD>", NULL, RN4871_CMD_TIMEOUT_MS)) {
-            console_send("[BLE] already in command mode\r\n");
+            log_trace("[BLE] already in command mode\r\n");
             return true;
         }
 
@@ -245,7 +244,7 @@ static bool ble_enter_command_mode(void) {
             return false;
         }
         if (ble_wait_for_token("CMD>", NULL, RN4871_CMD_TIMEOUT_MS)) {
-            console_send("[BLE] command mode (line flush)\r\n");
+            log_trace("[BLE] command mode (line flush)\r\n");
             return true;
         }
     }
@@ -317,15 +316,15 @@ static bool ble_send_bthome_frame(void) {
     bthome_packet_id++;
 
     if (!ble_send_command("IB,Z", "AOK", NULL)) {
-        console_send("[BLE] IB,Z failed\r\n");
+        log_error("[BLE] IB,Z failed\r\n");
         return false;
     }
     if (!ble_send_command("IB,01,06", "AOK", NULL)) {
-        console_send("[BLE] IB flags failed\r\n");
+        log_error("[BLE] IB flags failed\r\n");
         return false;
     }
     if (!ble_send_ib_service_data(bthome_service_data, length)) {
-        console_send("[BLE] IB service data failed\r\n");
+        log_error("[BLE] IB service data failed\r\n");
         return false;
     }
     return true;
@@ -333,30 +332,30 @@ static bool ble_send_bthome_frame(void) {
 
 static bool ble_provision_beacon(void) {
     if (!ble_enter_command_mode()) {
-        console_send("[BLE] command mode failed\r\n");
+        log_error("[BLE] command mode failed\r\n");
         return false;
     }
     if (!ble_send_command("SC,1", "AOK", NULL)) {
-        console_send("[BLE] SC,1 failed\r\n");
+        log_error("[BLE] SC,1 failed\r\n");
         return false;
     }
     if (!ble_send_command("SS,20", "AOK", NULL)) {
-        console_send("[BLE] SS,20 failed\r\n");
+        log_error("[BLE] SS,20 failed\r\n");
         return false;
     }
     if (!ble_send_command("STB,0640", "AOK", NULL)) {
-        console_send("[BLE] STB failed\r\n");
+        log_error("[BLE] STB failed\r\n");
         return false;
     }
     if (!ble_send_command("R,1", "Rebooting", "%REBOOT%")) {
-        console_send("[BLE] R,1 response not received\r\n");
+        log_error("[BLE] R,1 response not received\r\n");
     }
     vTaskDelay(pdMS_TO_TICKS(RN4871_REBOOT_DELAY_MS));
     if (!ble_enter_command_mode()) {
-        console_send("[BLE] command mode after reboot failed\r\n");
+        log_error("[BLE] command mode after reboot failed\r\n");
         return false;
     }
-    console_send("[BLE] BTHome beacon ready\r\n");
+    log_trace("[BLE] BTHome beacon ready\r\n");
     return true;
 }
 
@@ -364,12 +363,13 @@ void ble_task(void *params) {
     (void)params;
 
     bool init_ok = ble_init();
-    console_send("[BLE] init=%u\r\n", (unsigned)init_ok);
+    log_trace("[BLE] init=%u\r\n", (unsigned)init_ok);
+    (void)init_ok;
     (void)ble_rx_start();
 
     bool provisioned = ble_provision_beacon();
     if (!provisioned) {
-        console_send("[BLE] provisioning failed\r\n");
+        log_error("[BLE] provisioning failed\r\n");
     }
 
     while (1) {
@@ -412,7 +412,7 @@ void ble_sendAdvertising(void) {
 }
 
 void ble_sendFakePacket(void) {
-    console_send("[BLE] BTHome frames are sent automatically\r\n");
+    log_trace("[BLE] BTHome frames are sent automatically\r\n");
 }
 
 void DMA1_Stream1_IRQHandler(void) { HAL_DMA_IRQHandler(&hdma_usart3_rx); }

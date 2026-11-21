@@ -4,9 +4,9 @@ target_sources(fsm PRIVATE fsm.c)
 
 target_link_libraries(fsm PRIVATE
     ble
-    console
     freertos_kernel
     led
+    log
     sampling
     shell
     stm32_hal_driver

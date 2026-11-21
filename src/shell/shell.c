@@ -14,6 +14,7 @@
 #include "console.h"
 #include "embedded_cli.h"
 #include "fsm.h"
+#include "log.h"
 
 #ifndef TEST
 #define FOREVER() (1u)
@@ -62,6 +63,39 @@ static void rn4871(EmbeddedCli *cli, char *args, void *context) {
     }
 }
 
+static void logCommand(EmbeddedCli *cli, char *args, void *context) {
+    (void)cli;
+    (void)context;
+
+    const char *subCommand = embeddedCliGetToken(args, 1);
+    const char *levelArg = embeddedCliGetToken(args, 2);
+
+    if ((subCommand == NULL) || (strcmp(subCommand, "level") != 0)) {
+        console_send("Usage: log level <trace|info|warn|error>\r\n");
+        return;
+    }
+
+    if ((levelArg == NULL) || (levelArg[0] == '\0')) {
+        console_send("Log level: %s\r\n", log_levelToString(log_getLevel()));
+        return;
+    }
+
+    if (strcmp(levelArg, "trace") == 0) {
+        log_setLevel(LOG_LEVEL_TRACE);
+    } else if (strcmp(levelArg, "info") == 0) {
+        log_setLevel(LOG_LEVEL_INFO);
+    } else if (strcmp(levelArg, "warn") == 0) {
+        log_setLevel(LOG_LEVEL_WARN);
+    } else if (strcmp(levelArg, "error") == 0) {
+        log_setLevel(LOG_LEVEL_ERROR);
+    } else {
+        console_send("Invalid log level '%s'\r\n", levelArg);
+        return;
+    }
+
+    console_send("Log level set to %s\r\n", log_levelToString(log_getLevel()));
+}
+
 static void printStackUsage(TaskHandle_t task, const char *name,
                             UBaseType_t stackSize) {
     UBaseType_t highWater = uxTaskGetStackHighWaterMark(task);
@@ -108,6 +142,13 @@ void shell_task(void *params) {
                                        .context = NULL,
                                        .binding = stack};
     embeddedCliAddBinding(cli, stack_binding);
+
+    CliCommandBinding log_binding = {.name = "log",
+                                     .help = "Log configuration",
+                                     .tokenizeArgs = true,
+                                     .context = NULL,
+                                     .binding = logCommand};
+    embeddedCliAddBinding(cli, log_binding);
 
     do {
         char character = 0;

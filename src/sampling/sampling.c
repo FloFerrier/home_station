@@ -6,9 +6,9 @@
 
 #include "FreeRTOS.h"
 #include <stm32f4xx_hal.h>
-#include "console.h"
 #include "bme680.h"
 #include "ina219.h"
+#include "log.h"
 #include "task.h"
 
 typedef enum
@@ -75,8 +75,8 @@ void sampling_task(void *params) {
     static sensor_mode_e ina219_mode = SENSOR_IDLE;
 
     bme680_returnCode_e bme680_status = bme680_init(&i2c_handle);
-    console_send("[Sampling] Init BME680 : %s\r\n",
-                 bme680_returnCodeAsString(bme680_status));
+    log_info("[Sampling] Init BME680 : %s\r\n",
+              bme680_returnCodeAsString(bme680_status));
     if (bme680_status == BME680_OK) {
         bme680_mode = SENSOR_INITIALIZED;
     }
@@ -90,7 +90,8 @@ void sampling_task(void *params) {
 
     /* INA219's configuration is per default */
     ina219_status_e ina219_status = ina219_set_calibration(&ina219_dev, 3.2f, 0.1f);
-    console_send("[Sampling] INA219 Set calibration status : 0x%X\r\n", ina219_status);
+    log_info("[Sampling] INA219 Set calibration status : 0x%X\r\n",
+              ina219_status);
     if (ina219_status == INA219_SUCCESS) {
         ina219_mode = SENSOR_CALIBRATED;
     }
@@ -98,8 +99,8 @@ void sampling_task(void *params) {
     if (bme680_mode == SENSOR_INITIALIZED) {
             bme680_status =
         bme680_selfTest();  // Wait the end of self-test, can be a little longer
-        console_send("[Sampling] Self-test on BME680 : %s\r\n",
-                    bme680_returnCodeAsString(bme680_status));
+        log_info("[Sampling] Self-test on BME680 : %s\r\n",
+                  bme680_returnCodeAsString(bme680_status));
         if (bme680_status == BME680_OK) {
             bme680_mode = SENSOR_CALIBRATED;
         }
@@ -117,11 +118,15 @@ void sampling_task(void *params) {
             bme680_status = bme680_getData(bme680_data, &bme680_data_number);
             if (bme680_status != BME680_OK) {
                 bme680_mode = SENSOR_ERROR;
-                console_send("[Sampling] BME680 Fail to get data : %s\r\n", bme680_returnCodeAsString(bme680_status));
+                log_error("[Sampling] BME680 Fail to get data : %s\r\n",
+                          bme680_returnCodeAsString(bme680_status));
             }
             else if (bme680_data_number > 0) {
-                console_send("[Sampling] BME680 Temperature %.2f degC\r\n", bme680_data[0].temperature_in_deg);
-                console_send("[Sampling] BME680 Relative humidity %.0f per100\r\n", bme680_data[0].humidity_in_per100);
+                log_info("[Sampling] BME680 Temperature %.2f degC\r\n",
+                          bme680_data[0].temperature_in_deg);
+                log_info(
+                    "[Sampling] BME680 Relative humidity %.0f per100\r\n",
+                    bme680_data[0].humidity_in_per100);
             }
         }
 
@@ -129,19 +134,22 @@ void sampling_task(void *params) {
             ina219_status = ina219_read_bus_voltage(&ina219_dev, &volt);
             if (ina219_status != INA219_SUCCESS) {
                 ina219_mode = SENSOR_ERROR;
-                console_send("[Sampling] INA219 Fail to read bus voltage : 0x%X\r\n", ina219_status);
+                log_warn(
+                    "[Sampling] INA219 Fail to read bus voltage : 0x%X\r\n",
+                    ina219_status);
             }
             else {
-                console_send("[Sampling] INA219 Bus voltage %ld V\r\n", volt);
+                log_info("[Sampling] INA219 Bus voltage %ld V\r\n", volt);
             }
 
             ina219_status = ina219_read_current(&ina219_dev, &current);
             if (ina219_status != INA219_SUCCESS) {
                 ina219_mode = SENSOR_ERROR;
-                console_send("[Sampling] INA219 Fail to read current : 0x%X\r\n", ina219_status);
+                log_warn("[Sampling] INA219 Fail to read current : 0x%X\r\n",
+                          ina219_status);
             }
             else {
-                console_send("[Sampling] INA219 Current %.3f A\r\n", current);
+                log_info("[Sampling] INA219 Current %.3f A\r\n", current);
             }
         }
     }
