@@ -1,5 +1,6 @@
 add_subdirectory(ble)
 add_subdirectory(console)
+add_subdirectory(itm)
 add_subdirectory(log)
 add_subdirectory(fsm)
 add_subdirectory(ina219)
@@ -28,6 +29,7 @@ if(NOT CMAKE_BUILD_TYPE STREQUAL test)
         freertos_kernel
         bme68x
         console
+        itm
         log
         fsm
         led

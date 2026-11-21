@@ -9,6 +9,7 @@
 #include "FreeRTOS.h"
 #include "console.h"
 #include "fsm.h"
+#include "itm.h"
 #include "log.h"
 #include "stm32f4xx_hal.h"
 #include "task.h"
@@ -24,7 +25,8 @@ int main(void) {
     /* Minimal to setup FSM */
     (void)HAL_Init();
     (void)console_init();
-    log_init(console_send);
+    (void)itm_init();
+    log_init(itm_send);
     log_info("Start bootloader ...\r\n");
     log_info("Console debug is available.\r\n");
 
