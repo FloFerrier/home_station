@@ -1,8 +1,9 @@
 # Generated file
 build
 
-# Doxygen output
+# Generated documentation
 documentation
+doc/images
 
 # IDE file
 .cproject

@@ -4,9 +4,9 @@ graph TB
         direction TB
 
         FW[<b>Firmware</b><br/><i>STM32F446RE</i><br/>Logical control, energy and data formatting.]
-        Power[<b>Power Supply</b><br/><i>INA219</i><br/>Energy measurement module.]
+        Power[<b>Power Supply</b><br/><i>INA219</i><br/>Energy measurement.]
         BLE[<b>BLE Module</b><br/><i>RN4871</i><br/>Monitoring BLE stack.]
-        Sensor[<b>Sensor Module</b><br/><i>BME680</i><br/>Environment measurement module.]
+        Sensor[<b>Sensor Module</b><br/><i>BME680</i><br/>Environment measurement.]
     end
 
     Env[<b>Physical Environment</b>]
@@ -14,7 +14,7 @@ graph TB
 
     FW -- "AT Commands (UART)" --> BLE
     FW -- "Measurements Request (I2C)" --> Sensor
-    FW -- "Energy Monitoring" --> Power
+    FW -- "Energy Monitoring (I2C)" --> Power
 
     Env -- "Temperature & Humidity" --> Sensor
-    BLE -- "Advertising BLE" --> HA
+    BLE -- "Advertising BLE (BTHome)" --> HA

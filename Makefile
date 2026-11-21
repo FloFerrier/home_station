@@ -9,7 +9,7 @@ build: ## Build firmware on Debug mode
 
 .PHONY: flash
 flash: ## Flash firmware on Debug mode
-	cmake --build build/debug --target flash
+	cmake --build --preset debug --target flash
 
 .PHONY: console
 console: ## Launch console for firmware

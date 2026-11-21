@@ -84,5 +84,18 @@ $ arm-none-eabi-gdb --tui
 (gdb) continue
 ```
 
+## Documentation
+On the folder doc, C4 model is used to describe the project.
+### Prerequisites
+#### For Windows User
+```bash
+$ winget install OpenJS.NodeJS.LTS
+$ npm install -g @mermaid-js/mermaid-cli
+```
+### Use Case
+```bash
+$ mmdc -i doc/<filename>.mmd -o doc/images/<filename>.svg
+```
+
 ## License
 Check the License file to have terms.

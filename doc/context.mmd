@@ -12,7 +12,7 @@ graph TB
     HomeAssistant[Home Assistant]
 
     Env -- "Temperature, Humidity" --> Thermometer
-    Thermometer -- "Send data on wireless (GATT BLE)" --> Gateway
+    Thermometer -- "Send data on wireless (BTHome BLE)" --> Gateway
     Gateway -- "Send informations to dashboard (MQTT/API)" --> HomeAssistant
     HomeAssistant -- "Display data and energy consumption" --> User
 
