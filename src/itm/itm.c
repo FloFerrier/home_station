@@ -4,6 +4,8 @@
 
 #include "itm.h"
 
+#include <stddef.h>
+
 #ifdef TEST
 #include "core_cm4.h"
 #else
