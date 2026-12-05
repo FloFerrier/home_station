@@ -17,7 +17,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -yq build-essential gcc git lcov make python3-venv ruby
-          sudo gem install ceedling
+          sudo gem install ceedling -v 1.2.0 --no-document
       - name: Install gcovr
         run: |
           python3 -m venv venv
