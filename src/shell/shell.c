@@ -10,7 +10,6 @@
 #include "task.h"
 
 #define EMBEDDED_CLI_IMPL
-#include "ble.h"
 #include "console.h"
 #include "embedded_cli.h"
 #include "fsm.h"
@@ -37,30 +36,6 @@ static void reboot(EmbeddedCli *cli, char *args, void *context) {
 
     console_send("=== System Reboot ===\r\n");
     fsm_requestNewState(FSM_STATE_REBOOTING);
-}
-
-static void rn4871(EmbeddedCli *cli, char *args, void *context) {
-    (void)cli;
-    (void)context;
-
-    const char *arg1 = embeddedCliGetToken(args, 1);
-    if (strcmp(arg1, "$$$") == 0) {
-        ble_sendCmdMode();
-    } else if (strcmp(arg1, "factory_reset") == 0) {
-        ble_sendFactoryReset();
-    } else if (strcmp(arg1, "reboot") == 0) {
-        ble_sendReboot();
-    } else if (strcmp(arg1, "version") == 0) {
-        ble_sendVersion();
-    } else if (strcmp(arg1, "fake_packet") == 0) {
-        ble_sendFakePacket();
-    } else if (strcmp(arg1, "advertising") == 0) {
-        ble_sendAdvertising();
-    } else if (strcmp(arg1, "reset_services") == 0) {
-        ble_sendResetServices();
-    } else {
-        console_send("Incorrect arg ...\r\n");
-    }
 }
 
 static void logCommand(EmbeddedCli *cli, char *args, void *context) {
@@ -130,12 +105,6 @@ void shell_task(void *params) {
                                         .context = NULL,
                                         .binding = reboot};
     embeddedCliAddBinding(cli, reboot_binding);
-    CliCommandBinding rn4871_binding = {.name = "rn4871",
-                                        .help = "RN4871 CLI",
-                                        .tokenizeArgs = true,
-                                        .context = NULL,
-                                        .binding = rn4871};
-    embeddedCliAddBinding(cli, rn4871_binding);
     CliCommandBinding stack_binding = {.name = "stack",
                                        .help = "Show stack usage",
                                        .tokenizeArgs = false,
