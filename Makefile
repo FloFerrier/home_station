@@ -1,15 +1,17 @@
+MODE ?= release
+
 .PHONY: help
 help:
 	@grep -E '^[a-z.A-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: build
-build: ## Build firmware on Debug mode
-	cmake --preset debug
-	cmake --build --preset debug
+build: ## Build firmware (MODE=debug|release, default: release)
+	cmake --preset $(MODE)
+	cmake --build --preset $(MODE)
 
 .PHONY: flash
-flash: ## Flash firmware on Debug mode
-	cmake --build --preset debug --target flash
+flash: ## Flash firmware (MODE=debug|release, default: release)
+	cmake --build --preset $(MODE) --target flash
 
 .PHONY: console
 console: ## Launch console for firmware
