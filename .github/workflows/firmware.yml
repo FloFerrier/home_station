@@ -12,7 +12,7 @@ jobs:
         working-directory: .
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Install toolchain
         run: |
           sudo apt-get update
@@ -24,7 +24,7 @@ jobs:
         run: |
           make build
       - name: Archive linker map file
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: linker-map-file
-          path: ${{ github.workspace }}/build/debug/output.map
+          path: ${{ github.workspace }}/build/release/output.map

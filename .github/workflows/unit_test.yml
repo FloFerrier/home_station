@@ -12,7 +12,7 @@ jobs:
         working-directory: .
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Install toolchain
         run: |
           sudo apt-get update
@@ -36,7 +36,7 @@ jobs:
           gcovr --version
           make coverage
       - name: Archive code coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: code-coverage-report
-          path: ${{ github.workspace }}/build/test/artifacts/gcov/gcovr/GcovCoverageCobertura.xml
+          path: ${{ github.workspace }}/build/test/artifacts/gcov/gcovr/*
